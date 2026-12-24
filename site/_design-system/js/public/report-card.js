@@ -8,14 +8,13 @@ document.querySelectorAll('.report-card').forEach((card) => {
   const view     = card.querySelector('[data-unlock]');
   const foot     = card.querySelector('.report-card-foot');
   const panel    = card.querySelector('.report-card-panel');
-  const spacer   = card.querySelector('.report-card-spacer');
   const password = form.elements.password;
   const error    = card.querySelector('.report-card-error');
   const eye      = card.querySelector('.report-card-eye');
   const cancel   = card.querySelector('.report-card-cancel');
   const submit   = form.querySelector('[type="submit"]');
   const FOLD_MS  = 320; // matches .report-card-fold in reports.css
-  let spacerTimer;
+  let sizeTimer;
 
   const showError = (text) => {
     error.textContent = text;
@@ -23,11 +22,10 @@ document.querySelectorAll('.report-card').forEach((card) => {
   };
 
   const setOpen = (open) => {
-    // Pin the spacer while folding, so a card stretched to its row's height
-    // grows downward instead of pulling its divider up.
-    clearTimeout(spacerTimer);
-    spacer.style.cssText = `flex:none;height:${spacer.getBoundingClientRect().height}px`;
-    if (!open) spacerTimer = setTimeout(() => { spacer.style.cssText = ''; }, FOLD_MS + 40);
+    // Hold the card's size: the form rises into the empty space above it.
+    clearTimeout(sizeTimer);
+    if (open) card.style.minHeight = `${card.offsetHeight}px`;
+    else sizeTimer = setTimeout(() => { card.style.minHeight = ''; }, FOLD_MS + 40);
 
     card.classList.toggle('is-open', open);
     foot.inert = open;

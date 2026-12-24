@@ -60,7 +60,9 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 }
 .report-card:hover { box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 22px 54px -22px rgba(60, 30, 50, .33); }
 .report-card-main { flex: 1; display: flex; flex-direction: column; padding-top: 32px; border-bottom: 1px solid var(--rp-line); }
-.report-card-spacer { flex: 1; min-height: 20px; }
+/* Room the password form (and its error) rises into, so the card keeps its size. */
+.report-card-spacer { flex: 1; min-height: 160px; transition: min-height .32s cubic-bezier(.2, .7, .2, 1); }
+.report-card.is-open .report-card-spacer { min-height: 16px; }
 .report-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 24px; font-size: 14px; font-weight: 500; color: var(--rp-muted); }
 .report-card-draft { padding: 0 10.5px 0 12px; border-radius: 999px; background: var(--rp-pink-light); font: 700 12.5px/24px var(--rp-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--rp-pink-ink); }
 .report-card h2 { margin: 0; font: 400 46px/1.05 var(--rp-serif); letter-spacing: -.01em; text-wrap: balance; }
@@ -77,7 +79,7 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 .report-card-cancel:hover { color: var(--rp-pink-dark); }
 .report-card :is(.report-card-btn, .report-card-cancel, .report-card-eye):focus-visible { outline: 2px solid var(--rp-pink); outline-offset: 3px; }
 
-/* ── Fold: the footer closes while the password form opens, under one divider ── */
+/* ── Fold: the footer closes while the password form rises from the bottom, lifting the divider ── */
 .report-card-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s cubic-bezier(.2, .7, .2, 1), opacity .22s ease; }
 /* Bleed sideways so the clipped fold doesn't cut off focus rings. */
 .report-card-fold > div { min-height: 0; overflow: hidden; margin: 0 -8px; padding: 0 8px; }
@@ -111,6 +113,6 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 }
 @media (prefers-reduced-motion: reduce) {
   .reports-bar, .reports-head, .reports-head::after, .reports-count, .report-card { animation: none; }
-  .report-card, .report-card-fold, .report-card-btn { transition: none; }
+  .report-card, .report-card-spacer, .report-card-fold, .report-card-btn { transition: none; }
   .report-card.is-shaking form { animation: none; }
 }

@@ -25,8 +25,8 @@ $css = '/_ds/css/public/reports-clients.css';
 </header>
 <main>
   <div class="layout-toggle" role="group" aria-label="Layout">
-    <button type="button" data-layout="cards" aria-pressed="true">Cards</button>
-    <button type="button" data-layout="rows" aria-pressed="false">Rows</button>
+    <button type="button" data-layout="cards" aria-pressed="true" aria-label="Cards" title="Cards"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="1.75" width="5" height="5" rx="1"/><rect x="9.25" y="1.75" width="5" height="5" rx="1"/><rect x="1.75" y="9.25" width="5" height="5" rx="1"/><rect x="9.25" y="9.25" width="5" height="5" rx="1"/></svg></button>
+    <button type="button" data-layout="rows" aria-pressed="false" aria-label="Rows" title="Rows"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 3.5h12.5M1.75 8h12.5M1.75 12.5h12.5"/></svg></button>
   </div>
   <ul class="clients cards" id="clients">
     <?php foreach ($ctx['clients'] as $client): $since = DateTime::createFromFormat('!Y-m-d', $client['since']); ?>

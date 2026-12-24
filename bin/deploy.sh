@@ -240,6 +240,7 @@ cp site/templates/experiment-html.php  "$STAGE/templates/"
 cp site/templates/index-editorial.php  "$STAGE/templates/"
 cp site/templates/index-listing.php    "$STAGE/templates/"
 cp site/templates/reports-index.php    "$STAGE/templates/"
+cp site/templates/reports-clients.php  "$STAGE/templates/"
 # 404/403/500 are served from _pages/error.php (one speech-bubble template,
 # message swaps by code) on both staging and prod. See site/index.php's
 # not-found handler + .htaccess ErrorDocument lines.

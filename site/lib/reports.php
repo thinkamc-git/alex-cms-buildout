@@ -87,7 +87,6 @@ function reports_report(string $client, string $slug): ?array
         'slug'         => $slug,
         'url'          => "/reports/$client/$slug/",
         'title'        => $text('title') ?: ucwords(str_replace('-', ' ', $slug)),
-        'logo'         => '',
         'description'  => $text('description'),
         'sort'         => $text('date'),
         'date'         => $month ? $month->format('M Y') : $text('date'),
@@ -95,7 +94,6 @@ function reports_report(string $client, string $slug): ?array
         'prepared_for' => $text('prepared_for'),
         'prepared_by'  => $text('prepared_by'),
         'note'         => $updated !== '' ? "Last updated $updated" : '',
-        'compact'      => false,
         'action'       => 'View report',
         'hidden'       => !empty($m['hidden']),
         'locked'       => false,
@@ -204,7 +202,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
     header('Cache-Control: private, no-store');
 
     if ($clientSlug === '') {
-        reports_render('Client *Reports*', 'Reports prepared for clients by Alex M. Chong.', '', array_map('reports_client_card', reports_clients()));
+        reports_render('reports-clients', ['clients' => reports_clients()]);
         return true;
     }
 
@@ -219,7 +217,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
             static fn(array $r): array => ['locked' => !$unlocked] + $r,
             reports_list($clientSlug)
         );
-        reports_render($client['name'] . ' *Reports*', $client['intro'], 'report', $cards);
+        reports_render('reports-index', ['client' => $client, 'cards' => $cards]);
         return true;
     }
 
@@ -248,7 +246,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
 
     if (!$unlocked) {
         $card = ['locked' => true, 'open' => true, 'error' => $error] + $report;
-        reports_render($client['name'] . ' *Reports*', $client['intro'], 'report', [$card]);
+        reports_render('reports-index', ['client' => $client, 'cards' => [$card]]);
         return true;
     }
     header('Content-Type: text/html; charset=utf-8');
@@ -256,37 +254,12 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
     return true;
 }
 
-/** A client as a card on /reports/. */
-function reports_client_card(array $client): array
-{
-    $count = count(reports_list($client['slug']));
-    $since = DateTime::createFromFormat('!Y-m-d', $client['since']);
-    return [
-        'slug'         => $client['slug'],
-        'url'          => '/reports/' . $client['slug'] . '/',
-        'title'        => $client['name'],
-        'logo'         => $client['logo'],
-        'description'  => $count . ($count === 1 ? ' report' : ' reports'),
-        'date'         => '',
-        'draft'        => false,
-        'prepared_for' => '',
-        'prepared_by'  => '',
-        'note'         => $since ? 'Client since ' . $since->format('M j, Y') : '',
-        'compact'      => true,
-        'action'       => 'View reports',
-        'locked'       => false,
-        'open'         => false,
-        'error'        => '',
-    ];
-}
-
-function reports_render(string $heading, string $intro, string $noun, array $cards): void
+function reports_render(string $template, array $ctx): void
 {
     if (!defined('TEMPLATE_OK')) {
         define('TEMPLATE_OK', true);
     }
     header('Content-Type: text/html; charset=utf-8');
-    $e   = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-    $ctx = compact('heading', 'intro', 'noun', 'cards');
-    require dirname(__DIR__) . '/templates/reports-index.php';
+    $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    require dirname(__DIR__) . "/templates/$template.php";
 }

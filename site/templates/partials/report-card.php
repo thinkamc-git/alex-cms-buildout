@@ -2,8 +2,8 @@
 declare(strict_types=1);
 if (!defined('TEMPLATE_OK')) { http_response_code(404); exit; }
 /**
- * One card. $card: url, title, logo (image shown instead of title), description, date, draft, prepared_for,
- * prepared_by, note (beside the button), compact, action, locked, open, error.
+ * One card. $card: url, title, description, date, draft, prepared_for,
+ * prepared_by, note (beside the button), action, locked, open, error.
  *
  * The button is a plain link, so an unlocked card needs no JavaScript. On a
  * locked card, report-card.js unfolds the password form in place instead.
@@ -12,7 +12,7 @@ $id    = 'report-' . $card['slug'];
 $open  = $card['open'];
 $error = $card['error'];
 ?>
-<article class="report-card<?= $card['compact'] ? ' is-compact' : '' ?><?= $open ? ' is-open' : '' ?><?= $error !== '' ? ' is-error' : '' ?>" aria-labelledby="<?= $id ?>-title">
+<article class="report-card<?= $open ? ' is-open' : '' ?><?= $error !== '' ? ' is-error' : '' ?>" aria-labelledby="<?= $id ?>-title">
   <div class="report-card-main">
     <?php if ($card['date'] !== '' || $card['draft']): ?>
     <div class="report-card-top">
@@ -20,7 +20,7 @@ $error = $card['error'];
       <?php if ($card['draft']): ?><span class="report-card-draft">Draft</span><?php endif; ?>
     </div>
     <?php endif; ?>
-    <h2 id="<?= $id ?>-title"><?php if ($card['logo'] !== ''): ?><img class="report-card-logo" src="<?= $e($card['logo']) ?>" alt="<?= $e($card['title']) ?>"><?php else: ?><?= $e($card['title']) ?><?php endif; ?></h2>
+    <h2 id="<?= $id ?>-title"><?= $e($card['title']) ?></h2>
     <?php if ($card['description'] !== ''): ?><p class="report-card-desc"><?= $e($card['description']) ?></p><?php endif; ?>
     <?php if ($card['prepared_for'] !== '' || $card['prepared_by'] !== ''): ?>
     <p class="report-card-by">Prepared<?php if ($card['prepared_for'] !== ''): ?> for <b><?= $e($card['prepared_for']) ?></b><?php endif; ?><?php if ($card['prepared_by'] !== ''): ?> by <b><?= $e($card['prepared_by']) ?></b><?php endif; ?></p>

@@ -20,6 +20,8 @@ LAST TOUCHED: 2026-12-24
   → SUCCEEDED — on staging. Alex confirmed: indexes open, only the reports locked, revisit later
 - Attempting: client logo on the `/reports/` card, production release
   → SUCCEEDED — `4cb2176`, live 2026-12-24. Migration 0042 applied; `setup.php` removed from the live webroot again after the deploy re-shipped it
+- Attempting: client page redesign (Labs fonts, cards/rows toggle), all content read from `_config/meta.json`, corrected Outwitly card sizes from Alex
+  → SUCCEEDED — approved on staging, released to production 2026-12-24
 
 ### Outstanding (as of 2026-12-24)
 - Alex to set the production password: `bin/reports.sh password prod outwitly`

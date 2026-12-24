@@ -5,13 +5,18 @@
  * Files live OUTSIDE the webroot and outside git (the repo is public), so
  * Apache can never serve one directly; every byte goes through this file.
  *
- *   ~/reports-content/<env>/<client>/
- *     _client.json      name, intro, since (YYYY-MM-DD), access_days
- *     _logo.svg         optional; shown on the client's card on /reports/
- *     _password.hash    password_hash() output; server only
- *     <report>.html     the report, one self-contained file
- *     <report>.json     title, description, date, status, updated,
- *                       prepared_for, prepared_by, hidden
+ *   ~/reports-content/<env>/
+ *     _config/meta.json      title, description of /reports/
+ *     <client>/
+ *       _config/meta.json    name, logo (file in _config/), since (YYYY-MM-DD),
+ *                            title, description, access_days, hidden
+ *       _password.hash       password_hash() output; server only
+ *       <report>.html        the report, one self-contained file
+ *       <report>.json        title, description, date, status, updated,
+ *                            prepared_for, prepared_by, hidden
+ *
+ * Everything shown comes from these files: add a folder and it appears. In a
+ * page title, *word* renders in italics.
  *
  *   /reports/                    a card per client folder, open to anyone
  *   /reports/<client>/           client index: cards are visible, reports locked
@@ -25,6 +30,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/indexes.php'; // render_title_emphasis()
 
 const REPORTS_MAX_FAILS   = 10;
 const REPORTS_WINDOW_MINS = 15;
@@ -49,26 +55,42 @@ function reports_read_json(string $file): array
 /** Client settings with defaults, or null when the client doesn't exist. */
 function reports_client(string $slug): ?array
 {
-    if (!reports_valid_slug($slug) || !is_dir(reports_dir() . '/' . $slug)) {
+    $dir = reports_dir() . '/' . $slug;
+    if (!reports_valid_slug($slug) || !is_dir($dir)) {
         return null;
     }
-    $c    = reports_read_json(reports_dir() . '/' . $slug . '/_client.json');
-    $logo = reports_dir() . '/' . $slug . '/_logo.svg';
+    $m    = reports_read_json("$dir/_config/meta.json");
+    $name = (string)($m['name'] ?? ucwords(str_replace('-', ' ', $slug)));
     return [
         'slug'        => $slug,
-        'name'        => (string)($c['name'] ?? ucwords(str_replace('-', ' ', $slug))),
-        'intro'       => (string)($c['intro'] ?? ''),
-        'since'       => (string)($c['since'] ?? ''),
-        'logo'        => is_file($logo) ? 'data:image/svg+xml;base64,' . base64_encode((string)file_get_contents($logo)) : '',
-        'access_days' => max(1, (int)($c['access_days'] ?? 30)),
+        'name'        => $name,
+        'logo'        => reports_image("$dir/_config", (string)($m['logo'] ?? '')),
+        'since'       => (string)($m['since'] ?? ''),
+        'title'       => (string)($m['title'] ?? $name),
+        'description' => (string)($m['description'] ?? ''),
+        'access_days' => max(1, (int)($m['access_days'] ?? 30)),
+        'hidden'      => !empty($m['hidden']),
     ];
 }
 
-/** @return array<int,array> every client, by folder name */
+/** @return array<int,array> clients shown on /reports/, by folder name */
 function reports_clients(): array
 {
-    $dirs = glob(reports_dir() . '/*', GLOB_ONLYDIR) ?: [];
-    return array_values(array_filter(array_map(static fn($d) => reports_client(basename($d)), $dirs)));
+    $dirs    = glob(reports_dir() . '/*', GLOB_ONLYDIR) ?: [];
+    $clients = array_filter(array_map(static fn($d) => reports_client(basename($d)), $dirs));
+    return array_values(array_filter($clients, static fn($c) => !$c['hidden']));
+}
+
+/** An image as a data: URI, since nothing in the folder has a URL. '' if missing. */
+function reports_image(string $dir, string $name): string
+{
+    $types = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp'];
+    $file  = $dir . '/' . basename($name); // a name can't point outside _config/
+    $type  = $types[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? null;
+    if ($type === null || !is_file($file)) {
+        return '';
+    }
+    return "data:$type;base64," . base64_encode((string)file_get_contents($file));
 }
 
 /** Card data for one report (see partials/report-card.php), or null if missing. */
@@ -202,7 +224,12 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
     header('Cache-Control: private, no-store');
 
     if ($clientSlug === '') {
-        reports_render('reports-clients', ['clients' => reports_clients()]);
+        $meta = reports_read_json(reports_dir() . '/_config/meta.json');
+        reports_render('reports-clients', [
+            'title'       => (string)($meta['title'] ?? 'Reports'),
+            'description' => (string)($meta['description'] ?? ''),
+            'clients'     => reports_clients(),
+        ]);
         return true;
     }
 

@@ -31,31 +31,31 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 .reports-head h1 { margin: 0; font: 400 52px/1.02 var(--rp-serif); letter-spacing: -.01em; }
 .reports-intro { margin: 12px 0 0; max-width: 560px; font-size: 16px; line-height: 1.5; color: var(--rp-muted); text-wrap: balance; }
 .reports-count { margin: 0 0 16px; font-size: 13px; font-weight: 500; color: var(--rp-muted); }
-.reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 28px 24px; }
+.reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 380px)); gap: 28px 24px; }
 
 /* ── Card ── */
 .report-card {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 480px;
-  min-height: 384px; /* keeps a lone card in the same proportion as a full row */
+  max-width: 380px;
+  min-height: 548px;
   box-sizing: border-box;
-  padding: 0 24px;
+  padding: 0 30px;
   background: var(--rp-card);
-  border-radius: 22px;
+  border-radius: 34px;
   box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 18px 50px -24px rgba(60, 30, 50, .25);
   transition: box-shadow .2s ease;
 }
 .report-card:hover { box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 22px 54px -22px rgba(60, 30, 50, .33); }
-.report-card-main { flex: 1; display: flex; flex-direction: column; padding-top: 24px; border-bottom: 1px solid var(--rp-line); }
+.report-card-main { flex: 1; display: flex; flex-direction: column; padding-top: 32px; border-bottom: 1px solid var(--rp-line); }
 .report-card-spacer { flex: 1; min-height: 20px; }
-.report-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 24px; font-size: 13px; font-weight: 500; color: var(--rp-muted); }
-.report-card-draft { padding: 0 10px 0 11px; border-radius: 999px; background: var(--rp-pink-light); font: 700 11px/24px var(--rp-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--rp-pink-ink); }
-.report-card h2 { margin: 0; font: 400 32px/1.05 var(--rp-serif); letter-spacing: -.01em; text-wrap: balance; }
-.report-card-top + h2 { margin-top: 18px; }
-.report-card-desc { margin: 14px 0 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
-.report-card-by { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--rp-muted); }
+.report-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 24px; font-size: 14px; font-weight: 500; color: var(--rp-muted); }
+.report-card-draft { padding: 0 10.5px 0 12px; border-radius: 999px; background: var(--rp-pink-light); font: 700 12.5px/24px var(--rp-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--rp-pink-ink); }
+.report-card h2 { margin: 0; font: 400 46px/1.05 var(--rp-serif); letter-spacing: -.01em; text-wrap: balance; }
+.report-card-top + h2 { margin-top: 22px; }
+.report-card-desc { margin: 14px 0 0; font-size: 18.5px; line-height: 1.5; text-wrap: pretty; }
+.report-card-by { margin: 24px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--rp-muted); }
 .report-card-by b { font-weight: 500; color: var(--rp-ink); }
 
 /* ── Buttons ── */
@@ -73,10 +73,10 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 .report-card-panel,
 .report-card.is-open .report-card-foot { grid-template-rows: 0fr; opacity: 0; }
 .report-card.is-open .report-card-panel { grid-template-rows: 1fr; opacity: 1; }
-.report-card-foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0 22px; font-size: 12.5px; color: var(--rp-muted); }
+.report-card-foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 24px 0 32px; font-size: 13px; color: var(--rp-muted); }
 
 /* ── Password form ── */
-.report-card form { padding: 18px 0 22px; }
+.report-card form { padding: 18px 0 32px; }
 .report-card-label { display: block; margin-bottom: 8px; font: 600 13px var(--rp-heading); }
 .report-card-field { position: relative; }
 .report-card-field input { width: 100%; box-sizing: border-box; padding: 13px 46px 13px 14px; border: 1.5px solid var(--rp-field-line); border-radius: 12px; background: var(--rp-field); font: 500 16px var(--rp-body); color: var(--rp-ink); outline: none; transition: border-color .15s, box-shadow .15s; }

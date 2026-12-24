@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Client Reports</title>
+<!-- Sandbox. The black bar and the sample clients are for review only. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root {
+  --bg: #EFEFED; --card: #FFF; --ink: #1C1C1A; --ink-mid: #6B6B68; --line: #D6D6D2; --blue: #2A5FD4;
+  --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); }
+.page { max-width: 1080px; margin: 0 auto; padding: 56px 32px 96px; box-sizing: content-box; }
+
+/* Header */
+.back { font-size: 14px; color: var(--ink-mid); text-decoration: none; }
+.back:hover { color: var(--ink); }
+h1 { margin-top: 40px; font: 400 clamp(44px, 6vw, 64px)/1.05 var(--serif); letter-spacing: -.01em; }
+h1 em { color: var(--ink-mid); }
+.intro { margin-top: 14px; font-size: 17px; line-height: 1.5; color: var(--ink-mid); }
+
+/* Shared client pieces */
+.clients { margin-top: 56px; list-style: none; }
+.client { position: relative; }
+.client h2 { font: 400 34px/1 var(--serif); letter-spacing: -.01em; }
+.client h2 img { display: block; height: 44px; width: auto; }
+.client dl { display: contents; }
+.client dt { font-size: 13px; color: var(--ink-mid); }
+.client dd { margin-top: 4px; font-size: 16px; font-weight: 500; }
+.client a { font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.client a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* whole client is the link */
+.client a span { display: inline-block; margin-left: 6px; transition: transform .2s; }
+.client:hover a { color: var(--blue); }
+.client:hover a span { transform: translateX(4px); }
+.client a:focus-visible { outline: none; }
+.client:has(a:focus-visible) { outline: 2px solid var(--blue); outline-offset: 4px; }
+
+/* A: rows */
+.rows .clients { border-top: 1px solid var(--line); }
+.rows .client { display: grid; grid-template-columns: 1fr 200px 120px 130px; align-items: center; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.rows .client a { justify-self: end; }
+
+/* B: cards */
+.cards .clients { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.cards .client { display: grid; grid-template-columns: auto auto 1fr; column-gap: 40px; row-gap: 44px; align-items: end; padding: 32px; background: var(--card); border-radius: 16px; transition: box-shadow .2s; }
+.cards .client:hover { box-shadow: 0 12px 40px rgba(0, 0, 0, .08); }
+.cards .client h2 { grid-column: 1 / -1; min-height: 44px; display: flex; align-items: center; }
+.cards .client a { justify-self: end; }
+
+@media (max-width: 760px) {
+  .page { padding: 32px 20px 72px; }
+  .intro { font-size: 16px; }
+  .clients { margin-top: 40px; }
+  .cards .clients { grid-template-columns: 1fr; }
+  .rows .client, .cards .client { grid-template-columns: auto 1fr; column-gap: 32px; row-gap: 24px; }
+  .rows .client h2 { grid-column: 1 / -1; }
+  .cards .client { padding: 24px; row-gap: 28px; }
+  .client a { grid-column: 1 / -1; }
+  .rows .client a, .cards .client a { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Review bar */
+.review { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 20px; background: #000; color: #fff; font-size: 13px; }
+.review div { display: flex; gap: 6px; }
+.review button { padding: 5px 12px; border: 1px solid #555; border-radius: 6px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.review button[aria-pressed=true] { background: #fff; color: #000; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="review">
+  <span>Mockup</span>
+  <div data-group="layout"><button data-value="rows">A: Rows</button><button data-value="cards">B: Cards</button></div>
+  <div data-group="clients"><button data-value="one">1 client</button><button data-value="many">4 clients (samples)</button></div>
+</div>
+
+<div class="page rows" id="page">
+  <header>
+    <a class="back" href="#">&larr; alexmchong.ca</a>
+    <h1>Client <em>Reports</em></h1>
+    <p class="intro">Reports prepared for clients by Alex M. Chong.</p>
+  </header>
+  <ul class="clients">
+    <li class="client">
+      <h2><img src="outwitly-logo.svg" alt="Outwitly"></h2>
+      <dl><div><dt>Client since</dt><dd>Apr 14, 2025</dd></div><div><dt>Reports</dt><dd>1</dd></div></dl>
+      <a href="#">View reports<span aria-hidden="true">&rarr;</span></a>
+    </li>
+    <li class="client" data-sample><h2>Sample client</h2><dl><div><dt>Client since</dt><dd>Jan 1, 2025</dd></div><div><dt>Reports</dt><dd>3</dd></div></dl><a href="#">View reports<span aria-hidden="true">&rarr;</span></a></li>
+    <li class="client" data-sample><h2>Longer sample client name</h2><dl><div><dt>Client since</dt><dd>Jan 1, 2025</dd></div><div><dt>Reports</dt><dd>12</dd></div></dl><a href="#">View reports<span aria-hidden="true">&rarr;</span></a></li>
+    <li class="client" data-sample><h2>Sample client</h2><dl><div><dt>Client since</dt><dd>Jan 1, 2025</dd></div><div><dt>Reports</dt><dd>2</dd></div></dl><a href="#">View reports<span aria-hidden="true">&rarr;</span></a></li>
+  </ul>
+</div>
+<script>
+const state = Object.assign({ layout: 'rows', clients: 'one' }, Object.fromEntries(new URLSearchParams(location.search)));
+const page = document.getElementById('page');
+function draw() {
+  page.className = 'page ' + state.layout;
+  document.querySelectorAll('[data-sample]').forEach((el) => { el.hidden = state.clients === 'one'; });
+  document.querySelectorAll('.review button').forEach((b) => b.setAttribute('aria-pressed', state[b.parentNode.dataset.group] === b.dataset.value));
+  history.replaceState(null, '', '?' + new URLSearchParams(state));
+}
+document.querySelector('.review').addEventListener('click', (e) => {
+  if (e.target.matches('button')) { state[e.target.parentNode.dataset.group] = e.target.dataset.value; draw(); }
+});
+document.querySelectorAll('.page a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+draw();
+</script>
+</body>
+</html>

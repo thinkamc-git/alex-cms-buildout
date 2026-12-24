@@ -462,28 +462,33 @@ gunzip -c backup-2026-05-26.sql.gz | mysql -u <db_user> -p<db_pass> <db_name>
 
 ## 8b. Client reports (`/reports/`)
 
-Password-protected HTML reports, one file each. The code ships with `bin/deploy.sh`; the reports do not. They live in `reports-content/<client>/` locally (gitignored, because the repo is public) and `~/reports-content/<env>/<client>/` on the server, outside the webroot, so Apache cannot serve one directly. Logic: `site/lib/reports.php`.
+Password-protected HTML reports, one file each. The code ships with `bin/deploy.sh`; the reports do not. They live in `reports-content/` locally (gitignored, because the repo is public) and `~/reports-content/<env>/` on the server, outside the webroot, so Apache cannot serve one directly. Logic: `site/lib/reports.php`.
 
 ```
-reports-content/outwitly/
-  _client.json          name, intro, since (YYYY-MM-DD), access_days
-  _logo.svg             optional; shown on the client's card on /reports/
-  <report-name>.html    one self-contained file; the name is the URL
-  <report-name>.json    title, description, date (YYYY-MM), status ("draft" shows a pill),
-                        updated, prepared_for, prepared_by, hidden
+reports-content/
+  _config/meta.json         title, description of /reports/
+  outwitly/                 a folder per client; its name is the URL
+    _config/meta.json       name, logo, since (YYYY-MM-DD), title, description,
+                            access_days, hidden
+    _config/logo.svg        the file "logo" names (svg, png, jpg or webp)
+    <report-name>.html      one self-contained file; the name is the URL
+    <report-name>.json      title, description, date (YYYY-MM), status ("draft" shows
+                            a pill), updated, prepared_for, prepared_by, hidden
 ```
+
+Nothing about a client is in the code: add a folder and push, and it appears. In a page title, `*word*` renders in italics. Without a logo, the client's name is shown.
 
 ```bash
-bin/reports.sh push staging outwitly       # upload
-bin/reports.sh password staging outwitly   # set the client password (prompts)
+bin/reports.sh push staging                # upload everything
+bin/reports.sh password staging outwitly   # set a client's password (prompts)
 ```
 
 - The client index is visible without a password (anyone with the link sees card titles and descriptions); the reports are locked. One password per client opens all its reports. Until one is set, they are locked to everyone but a logged-in CMS user.
 - "Remember me" keeps access for `access_days`; otherwise it ends with the browser session, 12 hours at most.
-- `/reports/` lists every client folder and is open to anyone, so client names are visible. Being logged in to the CMS opens every report without a password.
+- `/reports/` lists every client folder and is open to anyone, so client names are visible unless the client is `hidden`. Being logged in to the CMS opens every report without a password.
 - Only the password hash is stored. Changing the password signs everyone out.
 - 10 wrong passwords per IP in 15 minutes pauses that IP (`report_access_attempts`, separate from the CMS login throttle).
-- `hidden: true` removes the card only; the link still works with the password. To take a report down, delete it on the server.
+- `hidden: true` on a report removes the card only; the link still works with the password. To take a report down, delete it on the server.
 - Do not add `/reports/` to `robots.txt`: that file is public. Pages send `X-Robots-Tag: noindex` instead.
 - First deploy to an environment needs `php db/migrate.php` (migration 0042).
 

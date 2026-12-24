@@ -20,7 +20,7 @@ $js    = '/_ds/js/public/report-card.js';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= $e($client['name']) ?> Reports – Alex M. Chong</title>
+  <title><?= $e(str_replace('*', '', $client['title'])) ?> – Alex M. Chong</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="<?= $e($fonts) ?>">
@@ -33,8 +33,8 @@ $js    = '/_ds/js/public/report-card.js';
   <header class="reports-bar"><a class="reports-brand" href="/">&#10033; Alex M. Chong</a></header>
   <main>
     <div class="reports-head">
-      <h1><?= $e($client['name']) ?> <em>Reports</em></h1>
-      <?php if ($client['intro'] !== ''): ?><p class="reports-intro"><?= $e($client['intro']) ?></p><?php endif; ?>
+      <h1><?= render_title_emphasis($client['title']) ?></h1>
+      <?php if ($client['description'] !== ''): ?><p class="reports-intro"><?= $e($client['description']) ?></p><?php endif; ?>
     </div>
     <p class="reports-count"><?= $count . ($count === 1 ? ' report' : ' reports') ?></p>
     <div class="reports-grid">

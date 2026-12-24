@@ -568,6 +568,7 @@ alexmchong.ca/writing/[slug]         Article content
 alexmchong.ca/journal/[slug]         Journal entry
 alexmchong.ca/live-sessions/[slug]   Live session
 alexmchong.ca/experiments/[slug]     Experiment (article-format OR raw HTML passthrough)
+alexmchong.ca/reports/[client]/[report]/  Password-protected client reports (file-based, not CMS content; DEPLOYMENT.md §8b)
 ```
 
 Redirects: stored in `redirects` table, served by the router. Default status code is **301 Permanent Redirect** (used for slug renames within the site, where the new URL is the canonical home of the content). Legacy external redirects — paths inherited from the previous alexmchong.ca that point at third-party services (Webflow, Notion, Calendly, LinkedIn) — default to **302 Found** instead so the destination can change without browsers caching a stale permanent redirect. The `status_code` column on `redirects` (added in Phase 10) makes this editable per row. See `LEGACY-ROUTES.md` for the full inventory.

@@ -29,3 +29,6 @@ site/backups/
 
 # Node toolchain (in case we ever add one)
 node_modules/
+
+# Client reports — confidential, and this repo is public. Shipped by bin/reports.sh.
+/reports-content/

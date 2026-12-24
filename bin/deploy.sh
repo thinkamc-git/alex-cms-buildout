@@ -220,6 +220,9 @@ cp site/lib/pills.php              "$STAGE/lib/"
 cp site/lib/settings.php           "$STAGE/lib/"
 # Library → Resumes data layer (single-record résumé, draft/publish/snapshot/PDF).
 cp site/lib/resumes.php            "$STAGE/lib/"
+# Password-protected client reports. Code only: the reports themselves ship
+# with bin/reports.sh and live outside the webroot.
+cp site/lib/reports.php            "$STAGE/lib/"
 # Vendored CodeMirror 5 — used by the Pages editor for PHP-mode editing
 # of mock versions. ~280KB, no CDN dependency at runtime.
 mkdir -p "$STAGE/cms/_assets/codemirror"
@@ -236,6 +239,8 @@ cp site/templates/experiment-html.php  "$STAGE/templates/"
 # index-card partial that the two templates share.
 cp site/templates/index-editorial.php  "$STAGE/templates/"
 cp site/templates/index-listing.php    "$STAGE/templates/"
+cp site/templates/reports-login.php    "$STAGE/templates/"
+cp site/templates/reports-index.php    "$STAGE/templates/"
 # 404/403/500 are served from _pages/error.php (one speech-bubble template,
 # message swaps by code) on both staging and prod. See site/index.php's
 # not-found handler + .htaccess ErrorDocument lines.

@@ -18,6 +18,7 @@ require_once __DIR__ . '/lib/router.php';
 require_once __DIR__ . '/lib/render.php';
 require_once __DIR__ . '/lib/redirects.php';
 require_once __DIR__ . '/lib/subscribers.php';
+require_once __DIR__ . '/lib/reports.php';
 
 $router = new Router();
 
@@ -335,6 +336,21 @@ $router->get('/experiments',   static function (): void {
 $router->get('/series/:slug',  static function (array $p): void {
     render_series_index((string)($p['slug'] ?? ''));
 });
+
+// Password-protected client reports (lib/reports.php). GET shows the page or
+// the password screen; POST submits the password.
+$reports = static function (array $p): void {
+    if (!handle_reports((string)($p['client'] ?? ''), (string)($p['report'] ?? ''))) {
+        http_response_code(404);
+        $_error_code = 404;
+        require __DIR__ . '/error.php';
+    }
+};
+$router->get('/reports',                  $reports);
+$router->get('/reports/:client',          $reports);
+$router->post('/reports/:client',         $reports);
+$router->get('/reports/:client/:report',  $reports);
+$router->post('/reports/:client/:report', $reports);
 
 // Route-miss handler. First check for a DB-backed redirect (replaces
 // the old .htaccess legacy block). If nothing matches, serve the

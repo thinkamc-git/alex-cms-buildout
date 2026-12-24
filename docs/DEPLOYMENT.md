@@ -460,6 +460,32 @@ gunzip -c backup-2026-05-26.sql.gz | mysql -u <db_user> -p<db_pass> <db_name>
 
 ---
 
+## 8b. Client reports (`/reports/`)
+
+Password-protected HTML reports, one file each. The code ships with `bin/deploy.sh`; the reports do not. They live in `reports-content/<client>/` locally (gitignored, because the repo is public) and `~/reports-content/<env>/<client>/` on the server, outside the webroot, so Apache cannot serve one directly. Logic: `site/lib/reports.php`.
+
+```
+reports-content/outwitly/
+  _client.json          name, heading, message, button, access_days
+  <report-name>.html    one self-contained file; the name is the URL
+  <report-name>.json    title, description, date (YYYY-MM), tags, hidden
+```
+
+```bash
+bin/reports.sh push staging outwitly       # upload
+bin/reports.sh password staging outwitly   # set the client password (prompts)
+```
+
+- One password per client covers its index and every report. Until one is set, the client is locked to everyone but a logged-in CMS user.
+- `/reports/` (all clients) uses the CMS login, which also opens every client.
+- Only the password hash is stored. Changing the password signs everyone out.
+- 10 wrong passwords per IP in 15 minutes pauses that IP (`report_access_attempts`, separate from the CMS login throttle).
+- `hidden: true` removes the card only; the link still works with the password. To take a report down, delete it on the server.
+- Do not add `/reports/` to `robots.txt`: that file is public. Pages send `X-Robots-Tag: noindex` instead.
+- First deploy to an environment needs `php db/migrate.php` (migration 0042).
+
+---
+
 ## 9. What still changes in later phases
 
 Phase 14 adds:

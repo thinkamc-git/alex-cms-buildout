@@ -3,7 +3,7 @@ declare(strict_types=1);
 if (!defined('TEMPLATE_OK')) { http_response_code(404); exit; }
 /**
  * One card. $card: url, title, logo (image shown instead of title), description, date, draft, prepared_for,
- * prepared_by, updated, action, locked, open, error.
+ * prepared_by, note (beside the button), compact, action, locked, open, error.
  *
  * The button is a plain link, so an unlocked card needs no JavaScript. On a
  * locked card, report-card.js unfolds the password form in place instead.
@@ -12,7 +12,7 @@ $id    = 'report-' . $card['slug'];
 $open  = $card['open'];
 $error = $card['error'];
 ?>
-<article class="report-card<?= $open ? ' is-open' : '' ?><?= $error !== '' ? ' is-error' : '' ?>" aria-labelledby="<?= $id ?>-title">
+<article class="report-card<?= $card['compact'] ? ' is-compact' : '' ?><?= $open ? ' is-open' : '' ?><?= $error !== '' ? ' is-error' : '' ?>" aria-labelledby="<?= $id ?>-title">
   <div class="report-card-main">
     <?php if ($card['date'] !== '' || $card['draft']): ?>
     <div class="report-card-top">
@@ -28,7 +28,7 @@ $error = $card['error'];
     <div class="report-card-spacer"></div>
   </div>
   <div class="report-card-fold report-card-foot"<?= $open ? ' inert' : '' ?>><div><div class="report-card-foot-row">
-    <span><?= $card['updated'] !== '' ? 'Last updated ' . $e($card['updated']) : '' ?></span>
+    <span><?= $e($card['note']) ?></span>
     <a class="report-card-btn" href="<?= $e($card['url']) ?>"<?= $card['locked'] ? ' data-unlock' : '' ?>><?= $e($card['action']) ?></a>
   </div></div></div>
   <?php if ($card['locked']): ?>

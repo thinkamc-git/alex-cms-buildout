@@ -5,7 +5,7 @@ if (!defined('TEMPLATE_OK')) { http_response_code(404); exit; }
  * Report index, and the password screen for a direct report link (the same
  * page with one card, already open).
  *
- * $ctx: kicker (optional), heading (*word* renders italic), intro, noun, cards (see partials/report-card.php)
+ * $ctx: heading (*word* renders italic), intro, noun (empty hides the count), cards (see partials/report-card.php)
  */
 $cards = $ctx['cards'];
 $count = count($cards);
@@ -32,11 +32,10 @@ $js    = '/_ds/js/public/report-card.js';
   <header class="reports-bar"><a class="reports-brand" href="/">&#10033; Alex M. Chong</a></header>
   <main>
     <div class="reports-head">
-      <?php if ($ctx['kicker'] !== ''): ?><p class="reports-kicker"><?= $e($ctx['kicker']) ?></p><?php endif; ?>
       <h1><?= preg_replace('/\*(.+?)\*/', '<em>$1</em>', $e($ctx['heading'])) ?></h1>
       <?php if ($ctx['intro'] !== ''): ?><p class="reports-intro"><?= $e($ctx['intro']) ?></p><?php endif; ?>
     </div>
-    <p class="reports-count"><?= $count . ' ' . $e($ctx['noun']) . ($count === 1 ? '' : 's') ?></p>
+    <?php if ($ctx['noun'] !== ''): ?><p class="reports-count"><?= $count . ' ' . $e($ctx['noun']) . ($count === 1 ? '' : 's') ?></p><?php endif; ?>
     <div class="reports-grid">
       <?php foreach ($cards as $card) { require __DIR__ . '/partials/report-card.php'; } ?>
     </div>

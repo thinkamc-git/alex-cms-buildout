@@ -6,7 +6,7 @@
  * Apache can never serve one directly; every byte goes through this file.
  *
  *   ~/reports-content/<env>/<client>/
- *     _client.json      name, intro, access_days
+ *     _client.json      name, intro, since (YYYY-MM-DD), access_days
  *     _logo.svg         optional; shown on the client's card on /reports/
  *     _password.hash    password_hash() output; server only
  *     <report>.html     the report, one self-contained file
@@ -58,6 +58,7 @@ function reports_client(string $slug): ?array
         'slug'        => $slug,
         'name'        => (string)($c['name'] ?? ucwords(str_replace('-', ' ', $slug))),
         'intro'       => (string)($c['intro'] ?? ''),
+        'since'       => (string)($c['since'] ?? ''),
         'logo'        => is_file($logo) ? 'data:image/svg+xml;base64,' . base64_encode((string)file_get_contents($logo)) : '',
         'access_days' => max(1, (int)($c['access_days'] ?? 30)),
     ];
@@ -80,6 +81,8 @@ function reports_report(string $client, string $slug): ?array
     $m     = reports_read_json("$base.json");
     $text  = static fn(string $key): string => is_scalar($m[$key] ?? null) ? trim((string)$m[$key]) : '';
     $month = DateTime::createFromFormat('!Y-m', $text('date'));
+    // "Dec 24, 2026, 9:39 AM ET" → "Dec 24, 2026"
+    $updated = (string)preg_replace('/,\s*\d{1,2}:\d{2}.*$/', '', $text('updated'));
     return [
         'slug'         => $slug,
         'url'          => "/reports/$client/$slug/",
@@ -91,8 +94,8 @@ function reports_report(string $client, string $slug): ?array
         'draft'        => strtolower($text('status')) === 'draft',
         'prepared_for' => $text('prepared_for'),
         'prepared_by'  => $text('prepared_by'),
-        // "Dec 24, 2026, 9:39 AM ET" → "Dec 24, 2026"
-        'updated'      => (string)preg_replace('/,\s*\d{1,2}:\d{2}.*$/', '', $text('updated')),
+        'note'         => $updated !== '' ? "Last updated $updated" : '',
+        'compact'      => false,
         'action'       => 'View report',
         'hidden'       => !empty($m['hidden']),
         'locked'       => false,
@@ -201,7 +204,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
     header('Cache-Control: private, no-store');
 
     if ($clientSlug === '') {
-        reports_render('All clients', 'Reports', '', 'client', array_map('reports_client_card', reports_clients()));
+        reports_render('Client *Reports*', 'Research, reflections and recommendations prepared for the teams I work with.', '', array_map('reports_client_card', reports_clients()));
         return true;
     }
 
@@ -216,7 +219,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
             static fn(array $r): array => ['locked' => !$unlocked] + $r,
             reports_list($clientSlug)
         );
-        reports_render('', $client['name'] . ' *Reports*', $client['intro'], 'report', $cards);
+        reports_render($client['name'] . ' *Reports*', $client['intro'], 'report', $cards);
         return true;
     }
 
@@ -245,7 +248,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
 
     if (!$unlocked) {
         $card = ['locked' => true, 'open' => true, 'error' => $error] + $report;
-        reports_render('', $client['name'] . ' *Reports*', $client['intro'], 'report', [$card]);
+        reports_render($client['name'] . ' *Reports*', $client['intro'], 'report', [$card]);
         return true;
     }
     header('Content-Type: text/html; charset=utf-8');
@@ -257,6 +260,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
 function reports_client_card(array $client): array
 {
     $count = count(reports_list($client['slug']));
+    $since = DateTime::createFromFormat('!Y-m-d', $client['since']);
     return [
         'slug'         => $client['slug'],
         'url'          => '/reports/' . $client['slug'] . '/',
@@ -267,7 +271,8 @@ function reports_client_card(array $client): array
         'draft'        => false,
         'prepared_for' => '',
         'prepared_by'  => '',
-        'updated'      => '',
+        'note'         => $since ? 'Client since ' . $since->format('M j, Y') : '',
+        'compact'      => true,
         'action'       => 'View reports',
         'locked'       => false,
         'open'         => false,
@@ -275,13 +280,13 @@ function reports_client_card(array $client): array
     ];
 }
 
-function reports_render(string $kicker, string $heading, string $intro, string $noun, array $cards): void
+function reports_render(string $heading, string $intro, string $noun, array $cards): void
 {
     if (!defined('TEMPLATE_OK')) {
         define('TEMPLATE_OK', true);
     }
     header('Content-Type: text/html; charset=utf-8');
     $e   = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-    $ctx = compact('kicker', 'heading', 'intro', 'noun', 'cards');
+    $ctx = compact('heading', 'intro', 'noun', 'cards');
     require dirname(__DIR__) . '/templates/reports-index.php';
 }

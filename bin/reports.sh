@@ -35,7 +35,7 @@ case "$ACTION" in
       [ -f "$SRC/$n.json" ] || { echo "Missing $SRC/$n.json"; exit 1; }
     done
     ssh alexmchong-ca "umask 077; mkdir -p '$DEST'"
-    rsync -av --include='*.html' --include='*.json' --exclude='*' "$SRC/" "alexmchong-ca:$DEST/"
+    rsync -av --include='*.html' --include='*.json' --include='_logo.svg' --exclude='*' "$SRC/" "alexmchong-ca:$DEST/"
     echo "==> $URL/reports/$CLIENT/"
     ;;
   password)

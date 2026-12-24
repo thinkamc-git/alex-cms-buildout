@@ -467,6 +467,7 @@ Password-protected HTML reports, one file each. The code ships with `bin/deploy.
 ```
 reports-content/outwitly/
   _client.json          name, intro, access_days
+  _logo.svg             optional; shown on the client's card on /reports/
   <report-name>.html    one self-contained file; the name is the URL
   <report-name>.json    title, description, date (YYYY-MM), status ("draft" shows a pill),
                         updated, prepared_for, prepared_by, hidden

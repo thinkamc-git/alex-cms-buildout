@@ -7,6 +7,7 @@
  *
  *   ~/reports-content/<env>/<client>/
  *     _client.json      name, intro, access_days
+ *     _logo.svg         optional; shown on the client's card on /reports/
  *     _password.hash    password_hash() output; server only
  *     <report>.html     the report, one self-contained file
  *     <report>.json     title, description, date, status, updated,
@@ -51,11 +52,13 @@ function reports_client(string $slug): ?array
     if (!reports_valid_slug($slug) || !is_dir(reports_dir() . '/' . $slug)) {
         return null;
     }
-    $c = reports_read_json(reports_dir() . '/' . $slug . '/_client.json');
+    $c    = reports_read_json(reports_dir() . '/' . $slug . '/_client.json');
+    $logo = reports_dir() . '/' . $slug . '/_logo.svg';
     return [
         'slug'        => $slug,
         'name'        => (string)($c['name'] ?? ucwords(str_replace('-', ' ', $slug))),
         'intro'       => (string)($c['intro'] ?? ''),
+        'logo'        => is_file($logo) ? 'data:image/svg+xml;base64,' . base64_encode((string)file_get_contents($logo)) : '',
         'access_days' => max(1, (int)($c['access_days'] ?? 30)),
     ];
 }
@@ -81,6 +84,7 @@ function reports_report(string $client, string $slug): ?array
         'slug'         => $slug,
         'url'          => "/reports/$client/$slug/",
         'title'        => $text('title') ?: ucwords(str_replace('-', ' ', $slug)),
+        'logo'         => '',
         'description'  => $text('description'),
         'sort'         => $text('date'),
         'date'         => $month ? $month->format('M Y') : $text('date'),
@@ -257,6 +261,7 @@ function reports_client_card(array $client): array
         'slug'         => $client['slug'],
         'url'          => '/reports/' . $client['slug'] . '/',
         'title'        => $client['name'],
+        'logo'         => $client['logo'],
         'description'  => $count . ($count === 1 ? ' report' : ' reports'),
         'date'         => '',
         'draft'        => false,

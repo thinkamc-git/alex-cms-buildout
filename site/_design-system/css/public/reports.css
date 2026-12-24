@@ -55,6 +55,7 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 .report-card-draft { padding: 0 10px 0 11px; border-radius: 999px; background: var(--rp-pink-light); font: 700 11px/24px var(--rp-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--rp-pink-ink); }
 .report-card h2 { margin: 0; font: 400 32px/1.05 var(--rp-serif); letter-spacing: -.01em; text-wrap: balance; }
 .report-card-top + h2 { margin-top: 18px; }
+.report-card-logo { display: block; height: 44px; width: auto; max-width: 100%; }
 .report-card-desc { margin: 14px 0 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .report-card-by { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--rp-muted); }
 .report-card-by b { font-weight: 500; color: var(--rp-ink); }

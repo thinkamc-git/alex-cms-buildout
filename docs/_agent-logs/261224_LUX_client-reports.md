@@ -18,7 +18,9 @@ LAST TOUCHED: 2026-12-24
   → SUCCEEDED — on staging, checked in a browser on desktop and mobile. The index is now visible without a password, as in the reference; only the reports are locked
 - Attempting: fix squat lone cards, open `/reports/` to everyone as a list of client folders
   → SUCCEEDED — on staging. Alex confirmed: indexes open, only the reports locked, revisit later
+- Attempting: client logo on the `/reports/` card, production release
+  → SUCCEEDED — `4cb2176`, live 2026-12-24. Migration 0042 applied; `setup.php` removed from the live webroot again after the deploy re-shipped it
 
 ### Outstanding (as of 2026-12-24)
-- Commit, then production once Alex approves (deploy, migrate, push, password)
+- Alex to set the production password: `bin/reports.sh password prod outwitly`
 - labs.alexmchong.ca/Archive.zip is public and contains the Labs password file: remove it and change that password

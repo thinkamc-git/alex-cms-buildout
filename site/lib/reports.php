@@ -204,7 +204,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
     header('Cache-Control: private, no-store');
 
     if ($clientSlug === '') {
-        reports_render('Client *Reports*', 'Research, reflections and recommendations prepared for the teams I work with.', '', array_map('reports_client_card', reports_clients()));
+        reports_render('Client *Reports*', 'Independent research and advisory on design practice, prepared for client organizations.', '', array_map('reports_client_card', reports_clients()));
         return true;
     }
 

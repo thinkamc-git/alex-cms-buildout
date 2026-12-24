@@ -144,6 +144,10 @@ mkdir -p "$STAGE/portfolioforhire/assets"
 cp site/portfolioforhire/index.html       "$STAGE/portfolioforhire/"
 cp -R site/portfolioforhire/assets/. "$STAGE/portfolioforhire/assets/"
 
+# James — self-contained static single-page note. Lives at /james/.
+mkdir -p "$STAGE/james"
+cp site/james/index.html "$STAGE/james/"
+
 # Phase 5: admin shell partials + CMS-specific stylesheet.
 # The 5 partials (sidebar/topbar/view-header/filter-bar/table) compose every
 # admin view from Phase 6a onward. style-cms.css layers CMS-only overrides

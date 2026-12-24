@@ -65,7 +65,7 @@ h1, .intro { animation-delay: .25s; }
   .client:first-child { border: 1px solid #E2E2DF; }
   .client { grid-template-columns: 1fr auto auto; gap: 24px 28px; padding: 28px; border-radius: 14px; background: var(--card); transition: box-shadow .25s ease, z-index 0s .25s; }
   .client::before { content: none; } /* cards are already white, so they lift instead */
-  @media (hover: hover) { .client:hover { z-index: 1; box-shadow: 0 20px 40px rgba(28, 28, 26, .08); transition-delay: 0s; } }
+  @media (hover: hover) { .client:hover { z-index: 1; box-shadow: 0 16px 40px rgba(28, 28, 26, .08); transition-delay: 0s; } }
   .client div:empty { display: none; } /* no start date */
   .client div:last-child { grid-column: 3; }
   .client a { grid-column: 1 / -1; justify-self: stretch; }

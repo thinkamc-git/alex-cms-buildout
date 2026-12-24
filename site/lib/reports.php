@@ -216,7 +216,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
             static fn(array $r): array => ['locked' => !$unlocked] + $r,
             reports_list($clientSlug)
         );
-        reports_render('Reports', $client['name'], $client['intro'], 'report', $cards);
+        reports_render('', $client['name'] . ' *Reports*', $client['intro'], 'report', $cards);
         return true;
     }
 
@@ -245,7 +245,7 @@ function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
 
     if (!$unlocked) {
         $card = ['locked' => true, 'open' => true, 'error' => $error] + $report;
-        reports_render('Reports', $client['name'], $client['intro'], 'report', [$card]);
+        reports_render('', $client['name'] . ' *Reports*', $client['intro'], 'report', [$card]);
         return true;
     }
     header('Content-Type: text/html; charset=utf-8');

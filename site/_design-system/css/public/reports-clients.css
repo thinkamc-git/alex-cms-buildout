@@ -14,7 +14,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { max-width: 1144px; margin: 0 auto; padding: 56px 32px 96px; color: var(--ink); font-family: var(--sans); }
-html { background: var(--bg); }
+html { background: var(--bg); overflow-x: clip; } /* 50vw counts the scrollbar */
 
 .back { display: inline-block; font-size: 14px; color: var(--ink-mid); text-decoration: none; }
 .back:hover { color: var(--ink); }
@@ -24,7 +24,7 @@ h1 em { color: var(--ink-mid); }
 
 /* A client: a row, or a card on phones */
 .clients { margin-top: 56px; list-style: none; }
-.client { position: relative; display: grid; grid-template-columns: 1fr 200px 120px auto; align-items: center; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.client { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 200px 120px auto; align-items: center; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); }
 .client:first-child { border-top: 1px solid var(--line); } /* on the row, so it loads with it */
 .client h2 { font: 400 34px/1.1 var(--serif); letter-spacing: -.01em; }
 .client h2 img { display: block; height: 44px; width: auto; max-width: 100%; object-fit: contain; object-position: left; }
@@ -34,6 +34,10 @@ h1 em { color: var(--ink-mid); }
 .client dt { font-size: 13px; color: var(--ink-mid); }
 .client dd { margin-top: 4px; font-size: 16px; font-weight: 500; }
 
+/* Row hover: white fades in behind it, the full width of the window. */
+.client::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--card); opacity: 0; transition: opacity .25s ease; }
+@media (hover: hover) { .client:hover::before { opacity: 1; } }
+
 /* Load: the link, the title and description together, then each client in turn.
    --i is the client's position. */
 .back, h1, .intro, .client { animation: rise .7s cubic-bezier(.22, .61, .36, 1) both; }
@@ -42,7 +46,7 @@ h1, .intro { animation-delay: .25s; }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 
 /* Labs' button, compact. Its ::after makes the whole client clickable. */
-.client a { grid-column-end: -1; justify-self: end; padding: 11px 18px; border-radius: 10px; background: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: .02em; line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap; color: #fff; transition: background .15s; }
+.client a { grid-column-end: -1; justify-self: end; padding: 11px 18px; border-radius: 10px; background: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: .02em; line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap; color: #fff; transition: background .25s ease; }
 .client a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
 .client a span { display: inline-block; margin-left: 8px; transition: transform .2s; }
 .client:hover a { background: var(--blue); }
@@ -59,7 +63,9 @@ h1, .intro { animation-delay: .25s; }
   .clients { display: grid; gap: 20px; margin-top: 40px; }
   .client,
   .client:first-child { border: 1px solid #E2E2DF; }
-  .client { grid-template-columns: 1fr auto auto; gap: 24px 28px; padding: 28px; border-radius: 14px; background: var(--card); }
+  .client { grid-template-columns: 1fr auto auto; gap: 24px 28px; padding: 28px; border-radius: 14px; background: var(--card); transition: box-shadow .25s ease, z-index 0s .25s; }
+  .client::before { content: none; } /* cards are already white, so they lift instead */
+  @media (hover: hover) { .client:hover { z-index: 1; box-shadow: 0 20px 40px rgba(28, 28, 26, .08); transition-delay: 0s; } }
   .client div:empty { display: none; } /* no start date */
   .client div:last-child { grid-column: 3; }
   .client a { grid-column: 1 / -1; justify-self: stretch; }
@@ -72,4 +78,4 @@ h1, .intro { animation-delay: .25s; }
   .client div:last-child { grid-column: auto; }
 }
 
-@media (prefers-reduced-motion: reduce) { .back, h1, .intro, .client { animation: none; } .client a, .client a span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .back, h1, .intro, .client { animation: none; } .client, .client::before, .client a, .client a span { transition: none; } }

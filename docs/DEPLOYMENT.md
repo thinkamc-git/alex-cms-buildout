@@ -466,9 +466,10 @@ Password-protected HTML reports, one file each. The code ships with `bin/deploy.
 
 ```
 reports-content/outwitly/
-  _client.json          name, heading, message, button, access_days
+  _client.json          name, intro, access_days
   <report-name>.html    one self-contained file; the name is the URL
-  <report-name>.json    title, description, date (YYYY-MM), tags, hidden
+  <report-name>.json    title, description, date (YYYY-MM), status ("draft" shows a pill),
+                        updated, prepared_for, prepared_by, hidden
 ```
 
 ```bash
@@ -476,8 +477,9 @@ bin/reports.sh push staging outwitly       # upload
 bin/reports.sh password staging outwitly   # set the client password (prompts)
 ```
 
-- One password per client covers its index and every report. Until one is set, the client is locked to everyone but a logged-in CMS user.
-- `/reports/` (all clients) uses the CMS login, which also opens every client.
+- The client index is visible without a password (anyone with the link sees card titles and descriptions); the reports are locked. One password per client opens all its reports. Until one is set, they are locked to everyone but a logged-in CMS user.
+- "Remember me" keeps access for `access_days`; otherwise it ends with the browser session, 12 hours at most.
+- `/reports/` lists every client folder and is open to anyone, so client names are visible. Being logged in to the CMS opens every report without a password.
 - Only the password hash is stored. Changing the password signs everyone out.
 - 10 wrong passwords per IP in 15 minutes pauses that IP (`report_access_attempts`, separate from the CMS login throttle).
 - `hidden: true` removes the card only; the link still works with the password. To take a report down, delete it on the server.

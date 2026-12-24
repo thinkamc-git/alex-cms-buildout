@@ -14,9 +14,11 @@ LAST TOUCHED: 2026-12-24
   → SUCCEEDED — on staging with a placeholder report; not committed, not on production
 - Attempting: test the lock on staging with a throwaway client (locked pages, forged cookie, traversal, throttle, password change)
   → SUCCEEDED — all blocked as intended; throwaway client removed
+- Attempting: rebuild the index from Alex's reference (cards with the password form inside), add the first real report
+  → SUCCEEDED — on staging, checked in a browser on desktop and mobile. The index is now visible without a password, as in the reference; only the reports are locked
+- Attempting: fix squat lone cards, open `/reports/` to everyone as a list of client folders
+  → SUCCEEDED — on staging. Alex confirmed: indexes open, only the reports locked, revisit later
 
 ### Outstanding (as of 2026-12-24)
-- Alex to set the Outwitly password: `bin/reports.sh password staging outwitly`
-- Replace the placeholder with the real report, then production (deploy, migrate, push, password)
-- Index card styling
+- Commit, then production once Alex approves (deploy, migrate, push, password)
 - labs.alexmchong.ca/Archive.zip is public and contains the Labs password file: remove it and change that password

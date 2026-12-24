@@ -6,16 +6,18 @@
  * Apache can never serve one directly; every byte goes through this file.
  *
  *   ~/reports-content/<env>/<client>/
- *     _client.json      name, heading, message, button, access_days
+ *     _client.json      name, intro, access_days
  *     _password.hash    password_hash() output; server only
  *     <report>.html     the report, one self-contained file
- *     <report>.json     title, description, date, tags, hidden
+ *     <report>.json     title, description, date, status, updated,
+ *                       prepared_for, prepared_by, hidden
  *
- *   /reports/                    all clients (CMS login)
- *   /reports/<client>/           client index (client password)
- *   /reports/<client>/<report>/  one report (same password)
+ *   /reports/                    a card per client folder, open to anyone
+ *   /reports/<client>/           client index: cards are visible, reports locked
+ *   /reports/<client>/<report>/  one report (client password)
  *
- * A logged-in CMS user can open everything without a client password.
+ * One password opens all of a client's reports. A logged-in CMS user can open
+ * everything without one.
  */
 
 declare(strict_types=1);
@@ -53,9 +55,7 @@ function reports_client(string $slug): ?array
     return [
         'slug'        => $slug,
         'name'        => (string)($c['name'] ?? ucwords(str_replace('-', ' ', $slug))),
-        'heading'     => (string)($c['heading'] ?? 'Reports'),
-        'message'     => (string)($c['message'] ?? 'Enter the password to continue.'),
-        'button'      => (string)($c['button'] ?? 'Continue'),
+        'intro'       => (string)($c['intro'] ?? ''),
         'access_days' => max(1, (int)($c['access_days'] ?? 30)),
     ];
 }
@@ -67,26 +67,47 @@ function reports_clients(): array
     return array_values(array_filter(array_map(static fn($d) => reports_client(basename($d)), $dirs)));
 }
 
+/** Card data for one report (see partials/report-card.php), or null if missing. */
+function reports_report(string $client, string $slug): ?array
+{
+    $base = reports_dir() . "/$client/$slug";
+    if (!reports_valid_slug($slug) || !is_file("$base.html")) {
+        return null;
+    }
+    $m     = reports_read_json("$base.json");
+    $text  = static fn(string $key): string => is_scalar($m[$key] ?? null) ? trim((string)$m[$key]) : '';
+    $month = DateTime::createFromFormat('!Y-m', $text('date'));
+    return [
+        'slug'         => $slug,
+        'url'          => "/reports/$client/$slug/",
+        'title'        => $text('title') ?: ucwords(str_replace('-', ' ', $slug)),
+        'description'  => $text('description'),
+        'sort'         => $text('date'),
+        'date'         => $month ? $month->format('M Y') : $text('date'),
+        'draft'        => strtolower($text('status')) === 'draft',
+        'prepared_for' => $text('prepared_for'),
+        'prepared_by'  => $text('prepared_by'),
+        // "Dec 24, 2026, 9:39 AM ET" → "Dec 24, 2026"
+        'updated'      => (string)preg_replace('/,\s*\d{1,2}:\d{2}.*$/', '', $text('updated')),
+        'action'       => 'View report',
+        'hidden'       => !empty($m['hidden']),
+        'locked'       => false,
+        'open'         => false,
+        'error'        => '',
+    ];
+}
+
 /** @return array<int,array> visible reports for a client, newest first */
 function reports_list(string $client): array
 {
     $out = [];
-    foreach (glob(reports_dir() . '/' . $client . '/*.html') ?: [] as $file) {
-        $slug = basename($file, '.html');
-        $meta = reports_read_json(substr($file, 0, -5) . '.json');
-        if (!reports_valid_slug($slug) || !empty($meta['hidden'])) {
-            continue;
+    foreach (glob(reports_dir() . "/$client/*.html") ?: [] as $file) {
+        $report = reports_report($client, basename($file, '.html'));
+        if ($report !== null && !$report['hidden']) {
+            $out[] = $report;
         }
-        $out[] = [
-            'slug'        => $slug,
-            'url'         => "/reports/$client/$slug/",
-            'title'       => (string)($meta['title'] ?? ucwords(str_replace('-', ' ', $slug))),
-            'description' => (string)($meta['description'] ?? ''),
-            'date'        => (string)($meta['date'] ?? ''),
-            'tags'        => array_values(array_filter((array)($meta['tags'] ?? []), 'is_string')),
-        ];
     }
-    usort($out, static fn($a, $b) => strcmp($b['date'], $a['date']));
+    usort($out, static fn($a, $b) => strcmp($b['sort'], $a['sort']));
     return $out;
 }
 
@@ -123,14 +144,15 @@ function reports_is_owner(): bool
     return isset($_COOKIE[Auth::SESSION_NAME]) && Auth::current_user() !== null;
 }
 
-function reports_grant(array $client): void
+/** Without "Remember me", access ends with the browser session or after 12 hours. */
+function reports_grant(array $client, bool $remember): void
 {
-    $expires = time() + $client['access_days'] * 86400;
+    $expires = time() + ($remember ? $client['access_days'] * 86400 : 12 * 3600);
     setcookie(
         'amc_rpt_' . $client['slug'],
         reports_token($client['slug'], $expires, reports_password_hash($client['slug'])),
         [
-            'expires'  => $expires,
+            'expires'  => $remember ? $expires : 0,
             'path'     => '/reports/' . $client['slug'],
             'secure'   => APP_ENV !== 'local',
             'httponly' => true,
@@ -163,63 +185,98 @@ function reports_try_password(string $client, string $password): string
     }
     db()->prepare('INSERT INTO report_access_attempts (client, ip_address) VALUES (:c, :ip)')
         ->execute([':c' => $client, ':ip' => $ip]);
-    return 'That password is not right. Please try again.';
+    return 'Incorrect password. Please try again.';
 }
 
 // ── Request handling ────────────────────────────────────────────────
 
 /** Handle /reports, /reports/:client and /reports/:client/:report. Returns false for a 404. */
-function handle_reports(string $clientSlug = '', string $report = ''): bool
+function handle_reports(string $clientSlug = '', string $reportSlug = ''): bool
 {
     header('X-Robots-Tag: noindex, nofollow, noarchive');
     header('Cache-Control: private, no-store');
 
     if ($clientSlug === '') {
-        Auth::require_login();
-        reports_render('reports-index', ['client' => null, 'clients' => reports_clients()]);
+        reports_render('All clients', 'Reports', '', 'client', array_map('reports_client_card', reports_clients()));
         return true;
     }
 
     $client = reports_client($clientSlug);
-    if ($client === null || ($report !== '' && !reports_valid_slug($report))) {
+    if ($client === null) {
         return false;
     }
-    $self = "/reports/$clientSlug/" . ($report !== '' ? "$report/" : '');
+    $unlocked = reports_has_access($clientSlug);
 
-    if (!reports_has_access($clientSlug)) {
-        $error = '';
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            $posted = $_POST['password'] ?? '';
-            $error  = reports_try_password($clientSlug, is_string($posted) ? $posted : '');
-            if ($error === '') {
-                reports_grant($client);
-                header('Location: ' . $self, true, 303);
-                return true;
-            }
+    if ($reportSlug === '') {
+        $cards = array_map(
+            static fn(array $r): array => ['locked' => !$unlocked] + $r,
+            reports_list($clientSlug)
+        );
+        reports_render('Reports', $client['name'], $client['intro'], 'report', $cards);
+        return true;
+    }
+
+    $report = reports_report($clientSlug, $reportSlug);
+    if ($report === null) {
+        return false;
+    }
+
+    $error = '';
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $posted = $_POST['password'] ?? '';
+        $error  = reports_try_password($clientSlug, is_string($posted) ? $posted : '');
+        if ($error === '') {
+            reports_grant($client, !empty($_POST['remember']));
         }
-        reports_render('reports-login', ['client' => $client, 'error' => $error, 'action' => $self]);
-        return true;
+        if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+            header('Content-Type: application/json');
+            echo json_encode(['ok' => $error === '', 'error' => $error]);
+            return true;
+        }
+        if ($error === '') {
+            header('Location: ' . $report['url'], true, 303);
+            return true;
+        }
     }
 
-    if ($report === '') {
-        reports_render('reports-index', ['client' => $client, 'reports' => reports_list($clientSlug)]);
+    if (!$unlocked) {
+        $card = ['locked' => true, 'open' => true, 'error' => $error] + $report;
+        reports_render('Reports', $client['name'], $client['intro'], 'report', [$card]);
         return true;
-    }
-    $file = reports_dir() . "/$clientSlug/$report.html";
-    if (!is_file($file)) {
-        return false;
     }
     header('Content-Type: text/html; charset=utf-8');
-    readfile($file);
+    readfile(reports_dir() . "/$clientSlug/$reportSlug.html");
     return true;
 }
 
-function reports_render(string $template, array $ctx): void
+/** A client as a card on /reports/. */
+function reports_client_card(array $client): array
+{
+    $count = count(reports_list($client['slug']));
+    return [
+        'slug'         => $client['slug'],
+        'url'          => '/reports/' . $client['slug'] . '/',
+        'title'        => $client['name'],
+        'description'  => $count . ($count === 1 ? ' report' : ' reports'),
+        'date'         => '',
+        'draft'        => false,
+        'prepared_for' => '',
+        'prepared_by'  => '',
+        'updated'      => '',
+        'action'       => 'View reports',
+        'locked'       => false,
+        'open'         => false,
+        'error'        => '',
+    ];
+}
+
+function reports_render(string $kicker, string $heading, string $intro, string $noun, array $cards): void
 {
     if (!defined('TEMPLATE_OK')) {
         define('TEMPLATE_OK', true);
     }
     header('Content-Type: text/html; charset=utf-8');
-    $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-    require dirname(__DIR__) . '/templates/' . $template . '.php';
+    $e   = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $ctx = compact('kicker', 'heading', 'intro', 'noun', 'cards');
+    require dirname(__DIR__) . '/templates/reports-index.php';
 }

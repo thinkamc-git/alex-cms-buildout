@@ -2,50 +2,45 @@
 declare(strict_types=1);
 if (!defined('TEMPLATE_OK')) { http_response_code(404); exit; }
 /**
- * Report index. $ctx: client + reports for one client, or client=null +
- * clients for the owner's overview. Both render the same card.
+ * Report index, and the password screen for a direct report link (the same
+ * page with one card, already open).
+ *
+ * $ctx: kicker, heading, intro, noun, cards (see partials/report-card.php)
  */
-$client = $ctx['client'];
-if ($client === null) {
-    $eyebrow = 'All clients';
-    $heading = 'Reports';
-    $cards   = array_map(static fn(array $c): array => [
-        'url'         => '/reports/' . $c['slug'] . '/',
-        'title'       => $c['name'],
-        'description' => count(reports_list($c['slug'])) . ' published',
-        'date'        => '',
-        'tags'        => [],
-    ], $ctx['clients']);
-} else {
-    $eyebrow = $client['name'];
-    $heading = $client['heading'];
-    $cards   = $ctx['reports'];
-}
-$pageTitle = $client === null ? 'Reports' : $client['name'] . ' reports';
-require __DIR__ . '/partials/reports-head.php';
+$cards = $ctx['cards'];
+$count = count($cards);
+$fonts = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Instrument+Serif&family=Poppins:wght@600;700&display=swap';
+$css   = '/_ds/css/public/reports.css';
+$js    = '/_ds/js/public/report-card.js';
 ?>
-<body class="reports-index">
-<main class="index-page">
-  <header class="index-page-header">
-    <div class="index-eyebrow"><?= $e($eyebrow) ?></div>
-    <h1 class="index-title"><?= $e($heading) ?></h1>
-  </header>
-  <?php if ($cards === []): ?>
-    <p class="index-empty">Nothing here yet.</p>
-  <?php else: ?>
-  <div class="index-grid cards-grid">
-    <?php foreach ($cards as $card): ?>
-    <article class="card card--report">
-      <div class="card-body">
-        <?php if ($card['date'] !== ''): ?><div class="report-date"><?= $e($card['date']) ?></div><?php endif; ?>
-        <h2 class="report-title"><a class="card-link" href="<?= $e($card['url']) ?>"><?= $e($card['title']) ?></a></h2>
-        <?php if ($card['description'] !== ''): ?><p class="report-description"><?= $e($card['description']) ?></p><?php endif; ?>
-        <?php if ($card['tags'] !== []): ?><div class="report-tags"><?= $e(implode(' · ', $card['tags'])) ?></div><?php endif; ?>
-      </div>
-    </article>
-    <?php endforeach; ?>
-  </div>
-  <?php endif; ?>
-</main>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><?= $e($ctx['heading'] . ' – ' . $ctx['kicker']) ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="<?= $e($fonts) ?>">
+  <link rel="stylesheet" href="<?= $css . asset_ver($css) ?>">
+  <link rel="icon" type="image/png" href="/_layout/favicon<?= APP_ENV === 'staging' ? '-stage' : '' ?>.png">
+  <script src="<?= $js . asset_ver($js) ?>" defer></script>
+</head>
+<body>
+<div class="reports">
+  <header class="reports-bar"><a class="reports-brand" href="/">&#10033; Alex M. Chong</a></header>
+  <main>
+    <div class="reports-head">
+      <p class="reports-kicker"><?= $e($ctx['kicker']) ?></p>
+      <h1><?= $e($ctx['heading']) ?></h1>
+      <?php if ($ctx['intro'] !== ''): ?><p class="reports-intro"><?= $e($ctx['intro']) ?></p><?php endif; ?>
+    </div>
+    <p class="reports-count"><?= $count . ' ' . $e($ctx['noun']) . ($count === 1 ? '' : 's') ?></p>
+    <div class="reports-grid">
+      <?php foreach ($cards as $card) { require __DIR__ . '/partials/report-card.php'; } ?>
+    </div>
+  </main>
+</div>
 </body>
 </html>

@@ -337,8 +337,7 @@ $router->get('/series/:slug',  static function (array $p): void {
     render_series_index((string)($p['slug'] ?? ''));
 });
 
-// Password-protected client reports (lib/reports.php). GET shows the page or
-// the password screen; POST submits the password.
+// Password-protected client reports (lib/reports.php). POST submits the password.
 $reports = static function (array $p): void {
     if (!handle_reports((string)($p['client'] ?? ''), (string)($p['report'] ?? ''))) {
         http_response_code(404);
@@ -348,7 +347,6 @@ $reports = static function (array $p): void {
 };
 $router->get('/reports',                  $reports);
 $router->get('/reports/:client',          $reports);
-$router->post('/reports/:client',         $reports);
 $router->get('/reports/:client/:report',  $reports);
 $router->post('/reports/:client/:report', $reports);
 

@@ -38,7 +38,7 @@ $js    = '/_ds/js/public/report-card.js';
     </div>
     <p class="reports-count"><?= $count . ($count === 1 ? ' report' : ' reports') ?></p>
     <div class="reports-grid">
-      <?php foreach ($cards as $card) { require __DIR__ . '/partials/report-card.php'; } ?>
+      <?php foreach ($cards as $i => $card) { require __DIR__ . '/partials/report-card.php'; } ?>
     </div>
   </main>
 </div>

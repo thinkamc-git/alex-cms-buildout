@@ -27,11 +27,22 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 .reports { max-width: 1120px; margin: 0 auto; padding: 0 24px 80px; box-sizing: border-box; }
 .reports-bar { padding: 22px 0; }
 .reports-brand { font: 700 15px var(--rp-heading); color: inherit; text-decoration: none; }
-.reports-head { padding: 36px 0 34px; margin-bottom: 32px; border-bottom: 1px solid var(--rp-line); }
+.reports-head { position: relative; padding: 36px 0 35px; margin-bottom: 32px; }
+.reports-head::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--rp-line); }
 .reports-head h1 { margin: 0; font: 400 52px/1.02 var(--rp-serif); letter-spacing: -.01em; }
 .reports-intro { margin: 12px 0 0; max-width: 560px; font-size: 16px; line-height: 1.5; color: var(--rp-muted); text-wrap: balance; }
 .reports-count { margin: 0 0 16px; font-size: 13px; font-weight: 500; color: var(--rp-muted); }
 .reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 380px)); gap: 28px 24px; }
+
+/* ── Load: the name, the title block, its line, then each card in turn.
+   --i is the card's position. ── */
+.reports-bar, .reports-head, .reports-count, .report-card { animation: report-rise .7s cubic-bezier(.22, .61, .36, 1) both; }
+.reports-head { animation-delay: .25s; }
+.reports-head::after { animation: report-fade .5s ease .7s both; }
+.reports-count { animation-delay: 1s; }
+.report-card { animation-delay: calc(1s + var(--i) * .14s); }
+@keyframes report-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes report-fade { from { opacity: 0; } }
 
 /* ── Card ── */
 .report-card {
@@ -95,10 +106,11 @@ body { margin: 0; background: var(--rp-paper); color: var(--rp-ink); font-family
 
 @media (max-width: 640px) {
   .reports { padding: 0 16px 60px; }
-  .reports-head { padding: 20px 0 24px; }
+  .reports-head { padding: 20px 0 25px; }
   .reports-head h1 { font-size: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .reports-bar, .reports-head, .reports-head::after, .reports-count, .report-card { animation: none; }
   .report-card, .report-card-fold, .report-card-btn { transition: none; }
   .report-card.is-shaking form { animation: none; }
 }

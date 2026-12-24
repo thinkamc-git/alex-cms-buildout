@@ -2,7 +2,7 @@
 declare(strict_types=1);
 if (!defined('TEMPLATE_OK')) { http_response_code(404); exit; }
 /**
- * One card. $card: url, title, description, date, draft, prepared_for,
+ * One card. $i: its position in the list. $card: url, title, description, date, draft, prepared_for,
  * prepared_by, note (beside the button), action, locked, open, error.
  *
  * The button is a plain link, so an unlocked card needs no JavaScript. On a
@@ -12,7 +12,7 @@ $id    = 'report-' . $card['slug'];
 $open  = $card['open'];
 $error = $card['error'];
 ?>
-<article class="report-card<?= $open ? ' is-open' : '' ?><?= $error !== '' ? ' is-error' : '' ?>" aria-labelledby="<?= $id ?>-title">
+<article class="report-card<?= $open ? ' is-open' : '' ?><?= $error !== '' ? ' is-error' : '' ?>" style="--i:<?= min($i, 10) ?>" aria-labelledby="<?= $id ?>-title">
   <div class="report-card-main">
     <?php if ($card['date'] !== '' || $card['draft']): ?>
     <div class="report-card-top">
